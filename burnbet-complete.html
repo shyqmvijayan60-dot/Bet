@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>BurnBet ⚡</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800;900&family=Barlow:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0a0a;--bg2:#111;--bg3:#1a1a1a;--bg4:#222;
+  --neon:#e8ff00;--neon3:rgba(232,255,0,0.12);
+  --orange:#ff6b00;--red:#ff2d2d;--green:#00e676;
+  --text:#f0f0f0;--text2:#888;--text3:#555;
+  --border:#2a2a2a;--border2:rgba(232,255,0,0.2);
+  --nav-h:60px;--top-h:54px;
+  --fh:'Barlow Condensed',sans-serif;--f:'Barlow',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;background:#000;font-family:var(--f);}
+.phone{width:390px;max-width:100vw;height:100vh;max-height:844px;margin:0 auto;background:var(--bg);position:relative;overflow:hidden;display:flex;flex-direction:column;}
+@media(min-width:440px){body{display:flex;align-items:center;justify-content:center;min-height:100vh;}.phone{border-radius:44px;border:8px solid #1a1a1a;box-shadow:0 0 0 1px #333,0 40px 100px rgba(0,0,0,.8),0 0 60px rgba(232,255,0,.05);}}
+.page{position:absolute;inset:0;display:none;flex-direction:column;background:var(--bg);}
+.page.active{display:flex;}
+/* TOPBAR */
+.topbar{height:var(--top-h);padding:0 16px;display:flex;align-items:center;justify-content:space-between;background:var(--bg);border-bottom:1px solid var(--border);flex-shrink:0;z-index:10;}
+.tb-logo{font-family:var(--fh);font-size:1.8rem;font-weight:900;color:var(--neon);text-transform:uppercase;letter-spacing:-.5px;}
+.tb-logo span{color:var(--text);font-weight:400;}
+.tb-icons{display:flex;gap:16px;align-items:center;}
+.tbi{position:relative;cursor:pointer;}
+.tbi svg{width:22px;height:22px;stroke:var(--text);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+.tbi-badge{position:absolute;top:-4px;right:-5px;width:15px;height:15px;background:var(--neon);border-radius:50%;font-size:8px;color:#000;display:flex;align-items:center;justify-content:center;font-weight:800;}
+/* SCROLL */
+.scroll{flex:1;overflow-y:auto;overflow-x:hidden;}.scroll::-webkit-scrollbar{display:none;}
+/* BOTTOM NAV */
+.bnav{height:var(--nav-h);background:var(--bg2);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-around;flex-shrink:0;z-index:100;}
+.bni{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;height:100%;transition:all .2s;}
+.bni svg{width:22px;height:22px;stroke:var(--text3);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:all .2s;}
+.bni span{font-size:.58rem;letter-spacing:.05em;text-transform:uppercase;color:var(--text3);transition:all .2s;font-weight:600;}
+.bni.active svg{stroke:var(--neon);}.bni.active span{color:var(--neon);}
+.bni-post{flex:0 0 54px!important;width:54px;height:40px;background:var(--neon);border-radius:12px;display:flex!important;align-items:center!important;justify-content:center!important;margin-top:-8px;flex-direction:row!important;gap:0!important;box-shadow:0 0 20px rgba(232,255,0,.4);}
+.bni-post svg{stroke:#000!important;width:20px!important;height:20px!important;}
+/* SECTION HEADER */
+.sec-head{padding:20px 16px 12px;display:flex;align-items:center;justify-content:space-between;}
+.sec-title{font-family:var(--fh);font-size:1.2rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--text);}
+.sec-title em{color:var(--neon);font-style:normal;}
+.sec-more{font-size:.72rem;color:var(--neon);font-weight:600;letter-spacing:.1em;cursor:pointer;}
+/* BUTTONS */
+.btn-neon{background:var(--neon);color:#000;font-family:var(--fh);font-size:.9rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;padding:10px 20px;border:none;border-radius:10px;cursor:pointer;transition:all .2s;box-shadow:0 0 20px rgba(232,255,0,.3);}
+.btn-neon:active{transform:scale(.96);}
+.btn-outline{background:transparent;color:var(--neon);font-family:var(--fh);font-size:.9rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;padding:10px 20px;border:1.5px solid var(--border2);border-radius:10px;cursor:pointer;}
+/* STORIES */
+.stories-row{display:flex;gap:10px;padding:12px 16px;overflow-x:auto;border-bottom:1px solid var(--border);}
+.stories-row::-webkit-scrollbar{display:none;}
+.story-item{display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;flex-shrink:0;}
+.story-ring{width:60px;height:60px;border-radius:50%;padding:2.5px;background:linear-gradient(135deg,var(--neon),var(--orange));display:flex;align-items:center;justify-content:center;}
+.story-ring.seen{background:var(--border);}
+.story-inner{width:100%;height:100%;border-radius:50%;border:2.5px solid var(--bg);background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:1.4rem;}
+.story-name{font-size:.66rem;color:var(--text2);text-align:center;max-width:62px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.story-add{position:relative;}
+.story-add-plus{position:absolute;bottom:-1px;right:-1px;width:18px;height:18px;background:var(--neon);border-radius:50%;border:2px solid var(--bg);display:flex;align-items:center;justify-content:center;font-size:11px;color:#000;font-weight:900;}
+/* CAL BANNER */
+.calorie-banner{margin:12px 16px;border-radius:16px;background:linear-gradient(135deg,#1a1a00,#1f1f00);border:1px solid var(--border2);padding:16px;display:flex;align-items:center;gap:14px;}
+.cal-icon{width:48px;height:48px;border-radius:12px;background:var(--neon3);border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:1.6rem;flex-shrink:0;}
+.cal-text h4{font-family:var(--fh);font-size:1rem;font-weight:700;color:var(--neon);text-transform:uppercase;}
+.cal-text p{font-size:.75rem;color:var(--text2);margin-top:2px;}
+.cal-count{margin-left:auto;text-align:right;}
+.cal-count strong{font-family:var(--fh);font-size:1.6rem;font-weight:900;color:var(--neon);display:block;line-height:1;}
+.cal-count span{font-size:.65rem;color:var(--text3);text-transform:uppercase;}
+/* POST */
+.post{background:var(--bg);border-bottom:6px solid var(--bg2);}
+.post-header{display:flex;align-items:center;padding:12px 14px;gap:10px;}
+.post-av{width:38px;height:38px;border-radius:50%;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:1.3rem;border:2px solid var(--neon);flex-shrink:0;cursor:pointer;}
+.post-meta{flex:1;}
+.post-user{font-size:.88rem;font-weight:700;color:var(--text);cursor:pointer;}
+.post-sub{font-size:.72rem;color:var(--text3);display:flex;align-items:center;gap:6px;margin-top:1px;}
+.post-cal-badge{background:var(--neon3);border:1px solid var(--border2);color:var(--neon);font-size:.65rem;font-weight:700;padding:1px 7px;border-radius:20px;}
+.post-more{color:var(--text3);font-size:1.2rem;letter-spacing:2px;cursor:pointer;}
+.post-img-area{position:relative;cursor:pointer;}
+.post-img-placeholder{width:100%;aspect-ratio:4/5;display:flex;align-items:center;justify-content:center;flex-direction:column;position:relative;overflow:hidden;}
+.post-img-overlay{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(to top,rgba(0,0,0,.8),transparent);padding:20px 16px 14px;}
+.cal-pill{background:rgba(232,255,0,.15);border:1px solid rgba(232,255,0,.3);color:var(--neon);font-family:var(--fh);font-size:1.1rem;font-weight:800;padding:4px 12px;border-radius:20px;}
+.cal-label{font-size:.72rem;color:rgba(255,255,255,.6);}
+.dbl-heart{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) scale(0);font-size:5rem;pointer-events:none;z-index:10;opacity:0;}
+.dbl-heart.pop{animation:hpop .8s ease forwards;}
+.post-actions{display:flex;align-items:center;padding:10px 14px 6px;gap:16px;}
+.pact{cursor:pointer;display:flex;align-items:center;gap:5px;}
+.pact svg{width:24px;height:24px;stroke:var(--text);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:all .18s;}
+.pact.liked svg{stroke:var(--red);fill:var(--red);}
+.pact.saved svg{fill:var(--neon);stroke:var(--neon);}
+.pact span{font-size:.78rem;color:var(--text2);font-weight:500;}
+.pact-share{margin-left:auto;}.pact-save{margin-left:4px;}
+.post-likes{font-size:.84rem;font-weight:700;color:var(--text);padding:0 14px 4px;}
+.post-caption{font-size:.84rem;color:var(--text);padding:0 14px 4px;line-height:1.45;}
+.post-caption strong{font-weight:700;cursor:pointer;}
+.post-caption .tag{color:var(--neon);}
+.post-comments-link{font-size:.8rem;color:var(--text3);padding:0 14px 4px;cursor:pointer;}
+.post-time{font-size:.68rem;color:var(--text3);padding:0 14px 10px;text-transform:uppercase;letter-spacing:.06em;}
+/* BET HERO */
+.bet-hero{margin:16px;border-radius:20px;background:linear-gradient(135deg,#1a1a00,#111100);border:1px solid var(--border2);padding:22px 20px;position:relative;overflow:hidden;}
+.bet-hero::before{content:'⚡';position:absolute;right:-10px;top:-10px;font-size:8rem;opacity:.05;line-height:1;}
+.bet-hero h2{font-family:var(--fh);font-size:1.8rem;font-weight:900;color:var(--neon);text-transform:uppercase;line-height:1;margin-bottom:6px;}
+.bet-hero p{font-size:.82rem;color:var(--text2);line-height:1.5;margin-bottom:18px;}
+.bet-hero-btns{display:flex;gap:10px;}
+/* LIVE CHALLENGE CARDS */
+.live-chal-card{margin:0 16px 12px;border-radius:16px;background:var(--bg3);border:1px solid var(--border2);overflow:hidden;cursor:pointer;transition:all .2s;}
+.live-chal-card:active{transform:scale(.99);}
+.lcc-top{padding:14px 16px 10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.lcc-live-badge{display:flex;align-items:center;gap:5px;background:rgba(255,45,45,.15);border:1px solid rgba(255,45,45,.3);color:var(--red);font-size:.6rem;font-weight:800;padding:3px 9px;border-radius:20px;text-transform:uppercase;flex-shrink:0;}
+.live-dot{width:5px;height:5px;background:var(--red);border-radius:50%;animation:blink 1s infinite;}
+.lcc-type{background:var(--neon3);border:1px solid var(--border2);color:var(--neon);font-size:.62rem;font-weight:800;padding:3px 9px;border-radius:20px;text-transform:uppercase;font-family:var(--fh);flex-shrink:0;}
+.lcc-title{font-family:var(--fh);font-size:.92rem;font-weight:700;color:var(--text);text-transform:uppercase;flex:1;min-width:0;}
+.lcc-vs{padding:0 16px 10px;display:flex;align-items:center;gap:8px;}
+.lcc-fighter{flex:1;display:flex;align-items:center;gap:8px;}
+.lcc-av{width:34px;height:34px;border-radius:50%;background:var(--bg4);display:flex;align-items:center;justify-content:center;font-size:.95rem;border:2px solid var(--border);flex-shrink:0;}
+.lcc-uname{font-size:.8rem;font-weight:700;color:var(--text);}
+.lcc-loc{font-size:.62rem;color:var(--text3);}
+.lcc-vstxt{font-family:var(--fh);font-size:.9rem;font-weight:900;color:var(--neon);background:var(--neon3);border:1px solid var(--border2);border-radius:8px;padding:3px 10px;flex-shrink:0;}
+.lcc-bar-wrap{padding:0 16px 10px;}
+.lcc-bar-bg{background:var(--bg4);border-radius:20px;height:6px;overflow:hidden;}
+.lcc-bar-fill{height:100%;background:linear-gradient(90deg,var(--neon),var(--orange));border-radius:20px;}
+.lcc-bar-labels{display:flex;justify-content:space-between;margin-top:5px;}
+.lcc-bar-a{font-size:.67rem;color:var(--neon);font-weight:700;}
+.lcc-bar-b{font-size:.67rem;color:var(--orange);font-weight:700;}
+.lcc-foot{padding:8px 16px 12px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.lcc-watchers{font-size:.7rem;color:var(--text3);}
+.lcc-watch-btn{background:var(--neon);color:#000;font-family:var(--fh);font-size:.75rem;font-weight:800;text-transform:uppercase;padding:7px 16px;border-radius:8px;border:none;cursor:pointer;}
+/* NORMAL BET CARD */
+.bet-card{margin:0 16px 14px;border-radius:16px;background:var(--bg3);border:1px solid var(--border);overflow:hidden;cursor:pointer;transition:border-color .2s;}
+.bet-card:hover{border-color:var(--border2);}
+.bet-card-top{padding:14px 16px 10px;display:flex;align-items:center;gap:10px;}
+.bet-vs{display:flex;align-items:center;gap:8px;flex:1;}
+.bet-user{text-align:center;}
+.bet-av{width:42px;height:42px;border-radius:50%;background:var(--bg4);display:flex;align-items:center;justify-content:center;font-size:1.3rem;border:2px solid var(--border);}
+.bet-av.nb{border-color:var(--neon);}
+.bet-uname{font-size:.72rem;font-weight:600;color:var(--text);margin-top:4px;}
+.vs-badge{font-family:var(--fh);font-size:1.1rem;font-weight:900;color:var(--neon);padding:4px 10px;background:var(--neon3);border-radius:8px;border:1px solid var(--border2);}
+.bet-status{text-align:right;}
+.bet-status-live{font-size:.65rem;font-weight:700;color:var(--red);text-transform:uppercase;letter-spacing:.1em;display:flex;align-items:center;gap:4px;}
+.bet-status-end{font-size:.65rem;color:var(--text3);text-transform:uppercase;}
+.bet-card-body{padding:0 16px 8px;}
+.bet-title{font-family:var(--fh);font-size:1rem;font-weight:700;color:var(--text);text-transform:uppercase;margin-bottom:8px;}
+.bet-progress-wrap{background:var(--bg4);border-radius:20px;height:8px;overflow:hidden;margin-bottom:6px;}
+.bet-progress{height:100%;background:linear-gradient(90deg,var(--neon),var(--orange));border-radius:20px;}
+.bet-progress-labels{display:flex;justify-content:space-between;font-size:.7rem;}
+.bet-progress-a{color:var(--neon);font-weight:700;}
+.bet-progress-b{color:var(--orange);font-weight:700;}
+.bet-card-foot{padding:10px 16px 14px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--border);}
+.bet-prize{display:flex;align-items:center;gap:6px;}
+.bet-prize-text{font-size:.75rem;color:var(--text2);}
+.bet-join{background:var(--neon);color:#000;font-family:var(--fh);font-size:.78rem;font-weight:800;text-transform:uppercase;padding:7px 16px;border-radius:8px;border:none;cursor:pointer;}
+/* LEADERBOARD */
+.lb-header{padding:16px;background:var(--bg2);border-bottom:1px solid var(--border);}
+.lb-tabs{display:flex;gap:8px;margin-top:12px;}
+.lb-tab{flex:1;text-align:center;padding:8px;border-radius:10px;font-size:.75rem;font-weight:700;text-transform:uppercase;cursor:pointer;background:var(--bg3);color:var(--text3);border:1px solid var(--border);transition:all .2s;}
+.lb-tab.active{background:var(--neon);color:#000;border-color:var(--neon);}
+.lb-date{font-size:.72rem;color:var(--text3);display:flex;align-items:center;gap:6px;}
+.lb-date strong{color:var(--text);}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:8px;padding:24px 16px 16px;}
+.podium-item{display:flex;flex-direction:column;align-items:center;gap:8px;flex:1;}
+.podium-crown{font-size:1.4rem;margin-bottom:-4px;}
+.podium-av{border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.5rem;border:3px solid var(--border);background:var(--bg3);}
+.p1 .podium-av{width:70px;height:70px;border-color:var(--neon);box-shadow:0 0 20px rgba(232,255,0,.3);}
+.p2 .podium-av,.p3 .podium-av{width:56px;height:56px;}
+.p2 .podium-av{border-color:var(--text2);}.p3 .podium-av{border-color:var(--orange);}
+.podium-name{font-size:.75rem;font-weight:700;color:var(--text);text-align:center;}
+.podium-cal{font-family:var(--fh);font-size:1rem;font-weight:800;color:var(--neon);}
+.podium-base{border-radius:10px 10px 0 0;width:100%;display:flex;align-items:center;justify-content:center;}
+.p1 .podium-base{height:70px;background:linear-gradient(180deg,rgba(232,255,0,.2),rgba(232,255,0,.05));border:1px solid var(--border2);border-bottom:none;}
+.p2 .podium-base{height:48px;background:var(--bg3);border:1px solid var(--border);border-bottom:none;}
+.p3 .podium-base{height:36px;background:var(--bg3);border:1px solid var(--border);border-bottom:none;}
+.podium-rank{font-family:var(--fh);font-size:1.2rem;font-weight:900;color:var(--text3);}
+.p1 .podium-rank{color:var(--neon);}
+.lb-list{padding:0 16px 16px;}
+.lb-row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;margin-bottom:6px;background:var(--bg3);border:1px solid var(--border);cursor:pointer;transition:border-color .2s;}
+.lb-row:hover{border-color:var(--border2);}
+.lb-row.me{border-color:var(--border2);background:rgba(232,255,0,.04);}
+.lb-rank{font-family:var(--fh);font-size:1.2rem;font-weight:900;color:var(--text3);width:24px;text-align:center;}
+.lb-av{width:40px;height:40px;border-radius:50%;background:var(--bg4);display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;}
+.lb-info{flex:1;}
+.lb-name{font-size:.85rem;font-weight:700;color:var(--text);display:flex;align-items:center;gap:6px;}
+.lb-you{font-size:.6rem;background:var(--neon);color:#000;font-weight:800;padding:1px 6px;border-radius:4px;}
+.lb-detail{font-size:.72rem;color:var(--text3);margin-top:2px;}
+.lb-cal{text-align:right;}
+.lb-cal strong{font-family:var(--fh);font-size:1.1rem;font-weight:800;color:var(--neon);display:block;}
+.lb-cal span{font-size:.65rem;color:var(--text3);}
+.lb-change{font-size:.7rem;color:var(--green);font-weight:600;}
+.lb-change.down{color:var(--red);}
+/* AWARENESS */
+.aware-hero{margin:16px;border-radius:20px;position:relative;background:linear-gradient(135deg,#0d0d00,#1a1500);border:1px solid var(--border2);padding:24px 20px;}
+.aware-hero::after{content:'💡';position:absolute;right:16px;top:16px;font-size:3rem;opacity:.3;}
+.aware-hero h2{font-family:var(--fh);font-size:1.5rem;font-weight:900;color:var(--neon);text-transform:uppercase;line-height:1.1;margin-bottom:6px;}
+.aware-hero p{font-size:.82rem;color:var(--text2);line-height:1.5;}
+.tip-card{margin:0 16px 12px;border-radius:16px;background:var(--bg3);border:1px solid var(--border);overflow:hidden;cursor:pointer;transition:all .25s;}
+.tip-card:hover{border-color:var(--border2);transform:translateY(-2px);}
+.tip-card-top{padding:16px 16px 0;display:flex;align-items:center;gap:10px;}
+.tip-icon{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0;}
+.tip-category{font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--text3);}
+.tip-title{font-family:var(--fh);font-size:1.05rem;font-weight:700;color:var(--text);text-transform:uppercase;margin-top:2px;}
+.tip-body{padding:10px 16px 16px;font-size:.82rem;color:var(--text2);line-height:1.6;}
+.tip-footer{display:flex;align-items:center;gap:8px;padding:0 16px 14px;}
+.tip-tag{background:var(--bg4);color:var(--text3);font-size:.65rem;font-weight:600;padding:3px 8px;border-radius:6px;text-transform:uppercase;}
+.tip-saves{margin-left:auto;font-size:.72rem;color:var(--text3);}
+/* MACRO */
+.macro-calc{margin:0 16px 16px;border-radius:16px;background:var(--bg3);border:1px solid var(--border2);padding:18px;}
+.macro-title{font-family:var(--fh);font-size:1rem;font-weight:800;color:var(--neon);text-transform:uppercase;margin-bottom:14px;}
+.macro-row{display:flex;gap:8px;margin-bottom:10px;}
+.macro-input{flex:1;background:var(--bg4);border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-size:.85rem;font-family:var(--f);color:var(--text);outline:none;}
+.macro-input:focus{border-color:var(--border2);}
+.macro-input::placeholder{color:var(--text3);}
+.macro-btn{background:var(--neon);color:#000;font-family:var(--fh);font-size:.85rem;font-weight:800;text-transform:uppercase;padding:10px 16px;border:none;border-radius:8px;cursor:pointer;width:100%;}
+.macro-results{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;}
+.macro-res-item{background:var(--bg4);border-radius:10px;padding:10px;text-align:center;border:1px solid var(--border);}
+.macro-res-val{font-family:var(--fh);font-size:1.2rem;font-weight:800;color:var(--neon);display:block;}
+.macro-res-label{font-size:.65rem;color:var(--text3);text-transform:uppercase;margin-top:2px;}
+/* STORY VIEWER */
+.sv{position:absolute;inset:0;background:#000;z-index:300;display:none;flex-direction:column;}
+.sv.open{display:flex;}
+.sv-prog{display:flex;gap:3px;padding:10px 12px 0;}
+.sv-pb{flex:1;height:2px;background:rgba(255,255,255,.25);border-radius:2px;overflow:hidden;}
+.sv-pf{height:100%;background:#fff;width:0;}
+.sv-pf.done{width:100%;}.sv-pf.live{animation:svprog 5s linear forwards;}
+.sv-top{display:flex;align-items:center;padding:10px 14px;gap:10px;}
+.sv-av{width:34px;height:34px;border-radius:50%;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:1rem;border:2px solid var(--neon);}
+.sv-name{color:#fff;font-size:.85rem;font-weight:700;}
+.sv-time{color:rgba(255,255,255,.5);font-size:.72rem;margin-left:6px;}
+.sv-close{margin-left:auto;color:#fff;font-size:1.3rem;cursor:pointer;width:28px;text-align:center;}
+.sv-content{flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;}
+.sv-bg{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;}
+.sv-emoji{font-size:5rem;}
+.sv-cal-display{font-family:var(--fh);font-size:2.5rem;font-weight:900;color:var(--neon);text-shadow:0 0 30px rgba(232,255,0,.5);}
+.sv-caption{color:#fff;font-size:.95rem;text-align:center;padding:0 28px;line-height:1.5;}
+.sv-tap-l,.sv-tap-r{position:absolute;top:60px;bottom:80px;width:40%;cursor:pointer;}
+.sv-tap-l{left:0;}.sv-tap-r{right:0;}
+.sv-bottom{padding:12px 14px;display:flex;gap:10px;align-items:center;}
+.sv-input{flex:1;background:transparent;border:1.5px solid rgba(255,255,255,.3);border-radius:22px;padding:10px 16px;color:#fff;font-size:.85rem;font-family:var(--f);}
+.sv-input::placeholder{color:rgba(255,255,255,.4);}
+/* COMMENTS */
+.csheet-overlay{position:absolute;inset:0;background:rgba(0,0,0,0);z-index:150;display:none;}
+.csheet-overlay.open{display:block;background:rgba(0,0,0,.6);}
+.csheet{position:absolute;bottom:0;left:0;right:0;background:var(--bg2);border-radius:22px 22px 0 0;z-index:160;max-height:78%;display:flex;flex-direction:column;transform:translateY(100%);transition:transform .3s ease;border-top:1px solid var(--border);}
+.csheet.open{transform:translateY(0);}
+.csheet-handle{width:36px;height:4px;background:var(--border);border-radius:2px;margin:10px auto 0;}
+.csheet-title{text-align:center;font-size:.9rem;font-weight:700;color:var(--text);padding:12px;border-bottom:1px solid var(--border);font-family:var(--fh);text-transform:uppercase;}
+.clist{overflow-y:auto;flex:1;padding:14px;}.clist::-webkit-scrollbar{display:none;}
+.crow{display:flex;gap:10px;margin-bottom:16px;}
+.cav{width:32px;height:32px;border-radius:50%;background:var(--bg3);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:.85rem;border:1px solid var(--border);}
+.cbody{flex:1;}
+.cuser{font-size:.82rem;font-weight:700;color:var(--text);}
+.ctxt{font-size:.82rem;color:var(--text2);}
+.cmeta{font-size:.7rem;color:var(--text3);margin-top:3px;display:flex;gap:10px;}
+.cinput-row{display:flex;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid var(--border);}
+.cinput-av{width:30px;height:30px;border-radius:50%;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:.8rem;border:1px solid var(--border);}
+.cinput{flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:20px;padding:9px 14px;font-size:.83rem;font-family:var(--f);color:var(--text);outline:none;}
+.cinput::placeholder{color:var(--text3);}
+.cpost{color:var(--neon);font-weight:700;font-size:.83rem;cursor:pointer;}
+/* MODAL */
+.modal-overlay{position:absolute;inset:0;background:rgba(0,0,0,.85);z-index:200;display:none;align-items:flex-end;}
+.modal-overlay.open{display:flex;}
+.modal-sheet{background:var(--bg2);border-radius:24px 24px 0 0;width:100%;max-height:85%;overflow-y:auto;padding:24px 20px 32px;}
+.modal-sheet::-webkit-scrollbar{display:none;}
+.modal-handle{width:36px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 20px;}
+.modal-title{font-family:var(--fh);font-size:1.4rem;font-weight:800;color:var(--text);text-transform:uppercase;margin-bottom:6px;}
+.modal-sub{font-size:.8rem;color:var(--text3);margin-bottom:20px;}
+.form-label{font-size:.72rem;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.1em;margin-bottom:6px;display:block;}
+.form-input{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:12px 14px;font-size:.9rem;font-family:var(--f);color:var(--text);margin-bottom:14px;outline:none;transition:border-color .2s;}
+.form-input:focus{border-color:var(--border2);}
+.form-input::placeholder{color:var(--text3);}
+.form-row{display:flex;gap:10px;}.form-row .form-input{flex:1;}
+/* COMPOSE */
+.compose-overlay{position:absolute;inset:0;background:var(--bg);z-index:250;display:none;flex-direction:column;}
+.compose-overlay.open{display:flex;}
+.compose-top{display:flex;align-items:center;padding:14px 16px;border-bottom:1px solid var(--border);gap:14px;}
+.compose-cancel{color:var(--text3);font-size:.85rem;cursor:pointer;}
+.compose-title-h{font-family:var(--fh);font-size:1.1rem;font-weight:800;color:var(--text);text-transform:uppercase;flex:1;text-align:center;}
+.compose-share{background:var(--neon);color:#000;font-family:var(--fh);font-size:.82rem;font-weight:800;text-transform:uppercase;padding:8px 18px;border:none;border-radius:8px;cursor:pointer;}
+.compose-body{flex:1;padding:16px;overflow-y:auto;}
+.compose-emoji-area{width:100%;height:180px;border-radius:16px;border:2px dashed var(--border);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:pointer;font-size:3rem;background:var(--bg3);margin-bottom:14px;}
+.compose-emoji-hint{font-size:.75rem;color:var(--text3);}
+.compose-textarea{width:100%;background:transparent;border:none;outline:none;font-size:.95rem;font-family:var(--f);color:var(--text);resize:none;min-height:80px;margin-bottom:14px;line-height:1.6;}
+.compose-textarea::placeholder{color:var(--text3);}
+.compose-cal-row{display:flex;gap:10px;align-items:center;background:var(--bg3);border:1px solid var(--border2);border-radius:12px;padding:12px 14px;}
+.compose-cal-label{font-size:.75rem;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:.08em;flex:1;}
+.compose-cal-input{background:transparent;border:none;outline:none;font-family:var(--fh);font-size:1.4rem;font-weight:800;color:var(--neon);width:100px;text-align:right;}
+.compose-cal-unit{font-size:.75rem;color:var(--neon);font-weight:600;}
+/* ═══ LIVE ARENA ═══ */
+.arena-overlay{position:absolute;inset:0;background:#000;z-index:400;display:none;flex-direction:column;}
+.arena-overlay.open{display:flex;}
+.arena-split{flex:1;display:grid;grid-template-rows:1fr 1fr;position:relative;overflow:hidden;min-height:0;}
+.arena-side{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.side-a{background:linear-gradient(160deg,#0d1200,#1a2200);}
+.side-b{background:linear-gradient(160deg,#1a0a00,#200e00);}
+.fighter-ring{width:82px;height:82px;border-radius:50%;display:flex;align-items:center;justify-content:center;position:relative;margin-bottom:6px;}
+.fighter-ring::before{content:'';position:absolute;inset:-4px;border-radius:50%;border:3px solid transparent;background:linear-gradient(135deg,var(--neon),var(--orange)) border-box;-webkit-mask:linear-gradient(#fff 0 0) padding-box,linear-gradient(#fff 0 0);-webkit-mask-composite:destination-out;mask-composite:exclude;animation:ringPulse 2s ease-in-out infinite;}
+.side-b .fighter-ring::before{background:linear-gradient(135deg,var(--orange),var(--red)) border-box;}
+.fighter-inner{width:74px;height:74px;border-radius:50%;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:1.9rem;border:3px solid var(--bg);}
+.fighter-name{font-family:var(--fh);font-size:.9rem;font-weight:800;color:var(--text);text-transform:uppercase;}
+.fighter-loc{font-size:.65rem;color:rgba(255,255,255,.45);margin-top:2px;}
+.fighter-count{font-family:var(--fh);font-size:3rem;font-weight:900;line-height:1;color:var(--neon);text-shadow:0 0 30px rgba(232,255,0,.4);margin-top:6px;}
+.side-b .fighter-count{color:var(--orange);text-shadow:0 0 30px rgba(255,107,0,.4);}
+.fighter-count.bump{animation:countBump .25s ease;}
+.fighter-rep-label{font-size:.62rem;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:.1em;margin-top:2px;}
+.center-vs{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:20;display:flex;flex-direction:column;align-items:center;gap:5px;}
+.vs-circle{width:42px;height:42px;border-radius:50%;background:#000;border:2px solid var(--border2);display:flex;align-items:center;justify-content:center;font-family:var(--fh);font-size:.95rem;font-weight:900;color:var(--neon);}
+.center-line{width:1px;height:34px;background:linear-gradient(180deg,transparent,var(--border2),transparent);}
+.float-zone{position:absolute;bottom:0;left:0;right:0;height:150px;pointer-events:none;z-index:50;overflow:hidden;}
+.float-emoji{position:absolute;bottom:0;font-size:1.3rem;animation:floatUp 2.5s ease forwards;}
+.rep-popup{position:absolute;font-family:var(--fh);font-size:1.3rem;font-weight:900;color:var(--neon);pointer-events:none;z-index:30;animation:repPop .8s ease forwards;}
+.side-b .rep-popup{color:var(--orange);}
+.arena-bottom{flex-shrink:0;background:var(--bg2);border-top:1px solid var(--border);}
+.audience-bar{padding:7px 14px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--border);}
+.audience-avatars{display:flex;}
+.aud-av{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--bg);background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:.55rem;margin-left:-5px;}
+.aud-av:first-child{margin-left:0;}
+.aud-count{font-size:.7rem;color:var(--text2);margin-left:4px;}
+.aud-count strong{color:var(--text);}
+.timer-live-badge{display:flex;align-items:center;gap:4px;background:rgba(255,45,45,.15);border:1px solid rgba(255,45,45,.3);color:var(--red);font-size:.6rem;font-weight:700;text-transform:uppercase;padding:3px 9px;border-radius:20px;margin-left:auto;}
+.arena-progress{padding:8px 14px 0;}
+.ap-row{display:flex;align-items:center;gap:7px;margin-bottom:5px;}
+.ap-name{font-size:.68rem;color:var(--text2);font-weight:600;width:56px;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.ap-bar-bg{flex:1;height:5px;background:var(--bg4);border-radius:20px;overflow:hidden;}
+.ap-fill{height:100%;border-radius:20px;transition:width .6s ease;}
+.ap-a{background:linear-gradient(90deg,var(--neon),var(--orange));}
+.ap-b{background:linear-gradient(90deg,var(--orange),var(--red));}
+.ap-pct{font-size:.68rem;font-weight:700;width:32px;}
+.ap-pct-a{color:var(--neon);}.ap-pct-b{color:var(--orange);}
+.arena-timer{display:flex;align-items:center;justify-content:center;gap:12px;padding:5px 14px;}
+.timer-display{font-family:var(--fh);font-size:1.55rem;font-weight:900;color:var(--text);letter-spacing:.1em;}
+.timer-label{font-size:.6rem;color:var(--text3);text-transform:uppercase;}
+.live-chat-area{height:62px;overflow-y:auto;padding:0 14px 4px;display:flex;flex-direction:column;gap:3px;}
+.live-chat-area::-webkit-scrollbar{display:none;}
+.chat-msg{font-size:.7rem;line-height:1.35;color:var(--text2);display:flex;gap:4px;}
+.cm-user{color:var(--neon);font-weight:700;flex-shrink:0;}
+.arena-actions{padding:6px 14px 10px;display:flex;gap:8px;}
+.react-btn{flex:0 0 40px;height:40px;background:var(--bg3);border:1px solid var(--border);border-radius:10px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:1.1rem;}
+.react-btn:active{transform:scale(.88);}
+.cheer-btn{flex:1;background:linear-gradient(135deg,var(--neon),var(--orange));color:#000;font-family:var(--fh);font-size:.85rem;font-weight:800;text-transform:uppercase;border:none;border-radius:10px;cursor:pointer;}
+.cheer-btn:active{transform:scale(.96);}
+.arena-close-btn{flex:0 0 40px;height:40px;background:var(--bg3);border:1px solid var(--border);border-radius:10px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:.85rem;color:var(--text3);}
+/* ═══ WINNER ═══ */
+.winner-overlay{position:absolute;inset:0;background:#000;z-index:500;display:none;flex-direction:column;align-items:center;justify-content:center;}
+.winner-overlay.open{display:flex;}
+.winner-glow{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,rgba(232,255,0,.07),transparent 70%);pointer-events:none;}
+.winner-content{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;padding:28px 24px;text-align:center;width:100%;}
+.winner-crown{font-size:3.2rem;animation:crownPop .8s .2s ease both;}
+.winner-label{margin:10px 0 6px;background:linear-gradient(135deg,var(--neon),var(--orange));border-radius:14px;padding:5px 18px;display:inline-block;}
+.winner-label span{font-family:var(--fh);font-size:.78rem;font-weight:900;color:#000;text-transform:uppercase;letter-spacing:.15em;}
+.winner-av{width:100px;height:100px;border-radius:50%;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:2.8rem;border:4px solid var(--neon);margin:14px 0;box-shadow:0 0 40px rgba(232,255,0,.3);animation:avatarPop .6s .4s ease both;}
+.winner-name{font-family:var(--fh);font-size:1.8rem;font-weight:900;color:var(--text);text-transform:uppercase;margin-bottom:3px;}
+.winner-loc{font-size:.82rem;color:var(--text2);margin-bottom:18px;}
+.winner-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;margin-bottom:20px;}
+.ws{background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:12px 8px;}
+.ws-val{font-family:var(--fh);font-size:1.3rem;font-weight:900;color:var(--neon);display:block;}
+.ws-label{font-size:.62rem;color:var(--text3);text-transform:uppercase;margin-top:2px;}
+.winner-btns{display:flex;gap:10px;width:100%;}
+.confetti-piece{position:absolute;pointer-events:none;z-index:1;animation:confettiFall linear forwards;}
+/* TOAST */
+#toast{position:absolute;bottom:80px;left:50%;transform:translateX(-50%);background:rgba(232,255,0,.95);color:#000;padding:8px 20px;border-radius:22px;font-size:.8rem;font-weight:700;z-index:999;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap;font-family:var(--fh);text-transform:uppercase;letter-spacing:.08em;}
+/* KEYFRAMES */
+@keyframes hpop{0%{transform:translate(-50%,-50%) scale(0);opacity:1;}40%{transform:translate(-50%,-50%) scale(1.2);opacity:1;}70%{transform:translate(-50%,-50%) scale(1);opacity:1;}100%{transform:translate(-50%,-50%) scale(1.1);opacity:0;}}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0;}}
+@keyframes svprog{from{width:0}to{width:100%}}
+@keyframes ringPulse{0%,100%{opacity:.7;transform:scale(1);}50%{opacity:1;transform:scale(1.05);}}
+@keyframes countBump{0%{transform:scale(1);}50%{transform:scale(1.35);}100%{transform:scale(1);}}
+@keyframes floatUp{0%{transform:translateY(0);opacity:1;}100%{transform:translateY(-160px);opacity:0;}}
+@keyframes repPop{0%{transform:translateY(0) scale(.5);opacity:1;}60%{transform:translateY(-36px) scale(1.2);opacity:1;}100%{transform:translateY(-72px) scale(.8);opacity:0;}}
+@keyframes crownPop{from{transform:scale(0) rotate(-20deg);opacity:0;}to{transform:scale(1) rotate(0);opacity:1;}}
+@keyframes avatarPop{from{transform:scale(.4);opacity:0;}to{transform:scale(1);opacity:1;}}
+@keyframes confettiFall{0%{transform:translateY(-20px) rotate(0);opacity:1;}100%{transform:translateY(900px) rotate(720deg);opacity:0;}}
+</style>
+</head>
+<body>
+<div class="phone" id="app">
+
+<!-- ══ FEED ══ -->
+<div class="page active" id="pg-feed">
+  <div class="topbar">
+    <div class="tb-logo">Burn<span>Bet</span> ⚡</div>
+    <div class="tb-icons">
+      <div class="tbi" onclick="toast('🔥 3 new challenges!')"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><div class="tbi-badge">3</div></div>
+      <div class="tbi" onclick="toast('💬 Messages')"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><div class="tbi-badge">7</div></div>
+    </div>
+  </div>
+  <div class="scroll">
+    <div id="stories-row"></div>
+    <div class="calorie-banner">
+      <div class="cal-icon">🔥</div>
+      <div class="cal-text"><h4>Your Burn Today</h4><p>Keep pushing — you're on fire!</p></div>
+      <div class="cal-count"><strong id="my-cal-today">847</strong><span>kcal</span></div>
+    </div>
+    <div id="posts-wrap"></div>
+  </div>
+  <div class="bnav" id="bnav-feed"></div>
+</div>
+
+<!-- ══ BETS ══ -->
+<div class="page" id="pg-bet">
+  <div class="topbar">
+    <div class="tb-logo">⚡ <span style="color:var(--neon)">Challenges</span></div>
+    <div class="tb-icons"><div class="tbi" onclick="openCreateBet()"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div></div>
+  </div>
+  <div class="scroll">
+    <div class="bet-hero">
+      <h2>Who Burns<br>More Today?</h2>
+      <p>Kerala vs America. Tokyo vs London. Live rep-by-rep battles. Real audience. Global glory 🌍</p>
+      <div class="bet-hero-btns">
+        <button class="btn-neon" onclick="openCreateBet()">⚡ Create Bet</button>
+        <button class="btn-outline" onclick="openLiveChallenge(0)">🔴 Watch Live</button>
+      </div>
+    </div>
+    <div class="sec-head"><div class="sec-title">🔴 <em>Live</em> Challenges</div><div class="sec-more" onclick="toast('See all')">See All</div></div>
+    <div id="live-chal-wrap"></div>
+    <div class="sec-head"><div class="sec-title">⚡ <em>Active</em> Bets</div><div class="sec-more" onclick="toast('All bets')">See All</div></div>
+    <div id="bets-wrap"></div>
+  </div>
+  <div class="bnav" id="bnav-bet"></div>
+</div>
+
+<!-- ══ LEADERBOARD ══ -->
+<div class="page" id="pg-lb">
+  <div class="topbar"><div class="tb-logo">🏆 <span style="color:var(--neon)">Board</span></div></div>
+  <div class="scroll">
+    <div class="lb-header">
+      <div class="lb-date">📅 <strong>Today</strong> · Feb 28, 2026</div>
+      <div class="lb-tabs">
+        <div class="lb-tab active" onclick="setLbTab(this)">🔥 Calories</div>
+        <div class="lb-tab" onclick="setLbTab(this)">🏅 Streak</div>
+        <div class="lb-tab" onclick="setLbTab(this)">⚡ Bets Won</div>
+      </div>
+    </div>
+    <div id="podium-wrap"></div>
+    <div class="lb-list" id="lb-list"></div>
+  </div>
+  <div class="bnav" id="bnav-lb"></div>
+</div>
+
+<!-- ══ AWARENESS ══ -->
+<div class="page" id="pg-aware">
+  <div class="topbar"><div class="tb-logo">💡 <span style="color:var(--neon)">Know More</span></div></div>
+  <div class="scroll">
+    <div class="aware-hero"><h2>Knowledge is<br>Muscle Too</h2><p>Science-backed tips, nutrition facts, and recovery hacks for serious athletes.</p></div>
+    <div style="padding:0 16px 4px;"><div class="sec-title">🧮 <em>Macro</em> Calculator</div></div>
+    <div class="macro-calc">
+      <div class="macro-title">⚡ Calculate Your Daily Needs</div>
+      <div class="macro-row"><input class="macro-input" type="number" id="mc-weight" placeholder="Weight (kg)"/><input class="macro-input" type="number" id="mc-height" placeholder="Height (cm)"/></div>
+      <div class="macro-row"><input class="macro-input" type="number" id="mc-age" placeholder="Age"/><select class="macro-input" id="mc-activity" style="cursor:pointer;"><option value="1.2">Sedentary</option><option value="1.375">Light Active</option><option value="1.55" selected>Moderate</option><option value="1.725">Very Active</option><option value="1.9">Athlete</option></select></div>
+      <button class="macro-btn" onclick="calcMacros()">⚡ Calculate My Macros</button>
+      <div class="macro-results" id="macro-results" style="display:none;">
+        <div class="macro-res-item"><span class="macro-res-val" id="mc-cal">—</span><div class="macro-res-label">Calories</div></div>
+        <div class="macro-res-item"><span class="macro-res-val" id="mc-prot" style="color:#ff6b00;">—</span><div class="macro-res-label">Protein g</div></div>
+        <div class="macro-res-item"><span class="macro-res-val" id="mc-carb" style="color:#00e676;">—</span><div class="macro-res-label">Carbs g</div></div>
+      </div>
+    </div>
+    <div class="sec-head" style="padding-top:4px;"><div class="sec-title">📚 <em>Tips</em> & Awareness</div></div>
+    <div id="tips-wrap"></div>
+  </div>
+  <div class="bnav" id="bnav-aware"></div>
+</div>
+
+<!-- ══ PROFILE ══ -->
+<div class="page" id="pg-profile">
+  <div class="topbar"><div class="tb-logo" style="font-size:1.2rem;">syam._bb</div><div class="tb-icons"><div class="tbi" onclick="toast('⚙️ Settings')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div></div></div>
+  <div class="scroll">
+    <div style="padding:20px 16px 0;display:flex;gap:16px;align-items:center;">
+      <div style="width:82px;height:82px;border-radius:50%;background:linear-gradient(135deg,#1a1a00,var(--bg3));border:3px solid var(--neon);display:flex;align-items:center;justify-content:center;font-size:2.4rem;box-shadow:0 0 24px rgba(232,255,0,.25);flex-shrink:0;">💪</div>
+      <div style="flex:1;display:flex;justify-content:space-around;">
+        <div style="text-align:center;"><span style="font-family:var(--fh);font-size:1.3rem;font-weight:800;color:var(--text);display:block;">47</span><span style="font-size:.72rem;color:var(--text3);">Posts</span></div>
+        <div style="text-align:center;"><span style="font-family:var(--fh);font-size:1.3rem;font-weight:800;color:var(--text);display:block;">892</span><span style="font-size:.72rem;color:var(--text3);">Followers</span></div>
+        <div style="text-align:center;"><span style="font-family:var(--fh);font-size:1.3rem;font-weight:800;color:var(--text);display:block;">241</span><span style="font-size:.72rem;color:var(--text3);">Following</span></div>
+      </div>
+    </div>
+    <div style="padding:10px 16px 4px;"><div style="font-size:.9rem;font-weight:700;color:var(--text);">Syam 💪⚡</div><div style="font-size:.8rem;color:var(--text2);line-height:1.5;margin-top:3px;">Bodybuilder · Developer · Muscat 🇴🇲<br>🤖 syam.ai · 🔥 Burning daily · 8-week cut in progress</div></div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px 16px;">
+      <div style="background:var(--bg3);border:1px solid var(--border2);border-radius:12px;padding:12px;text-align:center;"><span style="font-family:var(--fh);font-size:1.4rem;font-weight:900;color:var(--neon);display:block;">847</span><span style="font-size:.62rem;color:var(--text3);text-transform:uppercase;">Kcal Today</span></div>
+      <div style="background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:12px;text-align:center;"><span style="font-family:var(--fh);font-size:1.4rem;font-weight:900;color:var(--orange);display:block;">12🔥</span><span style="font-size:.62rem;color:var(--text3);text-transform:uppercase;">Day Streak</span></div>
+      <div style="background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:12px;text-align:center;"><span style="font-family:var(--fh);font-size:1.4rem;font-weight:900;color:var(--green);display:block;">8W</span><span style="font-size:.62rem;color:var(--text3);text-transform:uppercase;">Bets Won</span></div>
+    </div>
+    <div style="display:flex;gap:8px;padding:0 16px 16px;"><button class="btn-neon" style="flex:1;padding:10px;" onclick="toast('✏️ Edit Profile')">Edit Profile</button><button class="btn-outline" style="flex:1;padding:10px;" onclick="toast('📤 Share Profile')">Share</button></div>
+    <div style="border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding:2px;" id="profile-grid"></div>
+  </div>
+  <div class="bnav" id="bnav-profile"></div>
+</div>
+
+<!-- ══ STORY VIEWER ══ -->
+<div class="sv" id="sv">
+  <div class="sv-tap-l" onclick="prevSV()"></div>
+  <div class="sv-tap-r" onclick="nextSV()"></div>
+  <div class="sv-prog" id="sv-prog"></div>
+  <div class="sv-top"><div class="sv-av" id="sv-av"></div><div><span class="sv-name" id="sv-name"></span><span class="sv-time" id="sv-time"></span></div><div class="sv-close" onclick="closeSV()">✕</div></div>
+  <div class="sv-content" id="sv-content"></div>
+  <div class="sv-bottom"><input class="sv-input" type="text" placeholder="Reply to story..."/><span style="font-size:1.4rem;cursor:pointer;" onclick="toast('🔥 Fired up!')">🔥</span><span style="font-size:1.4rem;cursor:pointer;" onclick="toast('💪 Lets go!')">💪</span></div>
+</div>
+
+<!-- ══ COMMENTS ══ -->
+<div class="csheet-overlay" id="csheet-overlay" onclick="closeComments()"></div>
+<div class="csheet" id="csheet">
+  <div class="csheet-handle"></div>
+  <div class="csheet-title">⚡ Comments</div>
+  <div class="clist" id="clist"></div>
+  <div class="cinput-row"><div class="cinput-av">💪</div><input class="cinput" type="text" id="cinput" placeholder="Add a comment..." onkeydown="if(event.key==='Enter')postComment()"/><span class="cpost" onclick="postComment()">Post</span></div>
+</div>
+
+<!-- ══ CREATE BET MODAL ══ -->
+<div class="modal-overlay" id="bet-modal" onclick="if(event.target===this)closeBetModal()">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">⚡ Create a Bet</div>
+    <div class="modal-sub">Challenge a friend to a calorie burn competition</div>
+    <label class="form-label">Challenge Title</label><input class="form-input" type="text" placeholder="e.g. 1000 Kcal by 8pm tonight!" id="bet-title"/>
+    <label class="form-label">Target Calories</label>
+    <div class="form-row"><input class="form-input" type="number" placeholder="e.g. 1000 kcal" id="bet-cal"/><input class="form-input" type="text" placeholder="Duration (e.g. 24h)" id="bet-dur"/></div>
+    <label class="form-label">Challenge Friend</label><input class="form-input" type="text" placeholder="@username" id="bet-friend"/>
+    <label class="form-label">Prize / Stakes 🏆</label><input class="form-input" type="text" placeholder="e.g. Loser buys protein shakes!" id="bet-prize"/>
+    <button class="btn-neon" style="width:100%;padding:14px;font-size:1rem;border-radius:12px;margin-top:6px;" onclick="createBet()">⚡ Send Challenge</button>
+    <button class="btn-outline" style="width:100%;padding:12px;font-size:.9rem;border-radius:12px;margin-top:8px;" onclick="closeBetModal()">Cancel</button>
+  </div>
+</div>
+
+<!-- ══ COMPOSE ══ -->
+<div class="compose-overlay" id="compose">
+  <div class="compose-top"><span class="compose-cancel" onclick="closeCompose()">Cancel</span><span class="compose-title-h">New Post</span><button class="compose-share" onclick="submitPost()">Share 🔥</button></div>
+  <div class="compose-body">
+    <div class="compose-emoji-area" onclick="toast('📸 Camera — use real app!')"><span>📸</span><span class="compose-emoji-hint">Tap to add photo</span></div>
+    <textarea class="compose-textarea" id="compose-caption" placeholder="What did you crush today? 💪"></textarea>
+    <div class="compose-cal-row">
+      <div><div class="form-label" style="margin-bottom:2px;">🔥 Calories Burned</div><div style="font-size:.72rem;color:var(--text3);">Today's total burn</div></div>
+      <input class="compose-cal-input" type="number" id="compose-cal" placeholder="0"/>
+      <span class="compose-cal-unit">kcal</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══ LIVE ARENA ══ -->
+<div class="arena-overlay" id="arena-overlay">
+  <div class="arena-split">
+    <div class="arena-side side-a" id="side-a">
+      <div class="fighter-ring"><div class="fighter-inner" id="av-a">💪</div></div>
+      <div class="fighter-name" id="name-a">iron_ali</div>
+      <div class="fighter-loc" id="loc-a">🇮🇳 Kerala, India</div>
+      <div class="fighter-count" id="count-a">0</div>
+      <div class="fighter-rep-label" id="unit-a">SQUATS</div>
+      <div class="float-zone" id="float-a"></div>
+    </div>
+    <div class="center-vs"><div class="center-line"></div><div class="vs-circle">VS</div><div class="center-line"></div></div>
+    <div class="arena-side side-b" id="side-b">
+      <div class="fighter-ring"><div class="fighter-inner" id="av-b">🏋️</div></div>
+      <div class="fighter-name" id="name-b">beast_mike</div>
+      <div class="fighter-loc" id="loc-b">🇺🇸 New York, USA</div>
+      <div class="fighter-count" id="count-b">0</div>
+      <div class="fighter-rep-label" id="unit-b">SQUATS</div>
+      <div class="float-zone" id="float-b"></div>
+    </div>
+  </div>
+  <div class="arena-bottom">
+    <div class="audience-bar">
+      <div class="audience-avatars" id="aud-avatars"></div>
+      <div class="aud-count"><strong id="aud-num">847</strong> watching</div>
+      <div class="timer-live-badge"><div class="live-dot"></div>LIVE</div>
+    </div>
+    <div class="arena-progress">
+      <div class="ap-row"><span class="ap-name" id="ap-name-a">iron_ali</span><div class="ap-bar-bg"><div class="ap-fill ap-a" id="bar-a" style="width:0%"></div></div><span class="ap-pct ap-pct-a" id="ap-pct-a">0%</span></div>
+      <div class="ap-row"><span class="ap-name" id="ap-name-b">beast_mike</span><div class="ap-bar-bg"><div class="ap-fill ap-b" id="bar-b" style="width:0%"></div></div><span class="ap-pct ap-pct-b" id="ap-pct-b">0%</span></div>
+    </div>
+    <div class="arena-timer"><span class="timer-label">TIME LEFT</span><span class="timer-display" id="timer-display">05:00</span><span class="timer-label">TARGET: <span id="timer-target" style="color:var(--neon)">50 REPS</span></span></div>
+    <div class="live-chat-area" id="live-chat"></div>
+    <div class="arena-actions">
+      <div class="react-btn" onclick="sendReact('🔥')">🔥</div>
+      <div class="react-btn" onclick="sendReact('💪')">💪</div>
+      <div class="react-btn" onclick="sendReact('😱')">😱</div>
+      <button class="cheer-btn" onclick="sendCheer()">⚡ CHEER</button>
+      <div class="arena-close-btn" onclick="closeArena()">✕</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ WINNER ══ -->
+<div class="winner-overlay" id="winner-overlay">
+  <div class="winner-glow"></div>
+  <div class="winner-content">
+    <div class="winner-crown">👑</div>
+    <div class="winner-label"><span>🏆 Challenge Winner</span></div>
+    <div class="winner-av" id="w-av">💪</div>
+    <div class="winner-name" id="w-name">iron_ali</div>
+    <div class="winner-loc" id="w-loc">🇮🇳 Kerala, India</div>
+    <div class="winner-stats">
+      <div class="ws"><span class="ws-val" id="w-reps">0</span><div class="ws-label">Reps Done</div></div>
+      <div class="ws"><span class="ws-val" id="w-time">—</span><div class="ws-label">Time Left</div></div>
+      <div class="ws"><span class="ws-val" id="w-aud">847</span><div class="ws-label">Watched</div></div>
+    </div>
+    <div class="winner-btns">
+      <button class="btn-neon" style="flex:1;padding:13px;" onclick="closeWinner()">⚡ Back</button>
+      <button class="btn-outline" style="flex:1;padding:13px;" onclick="toast('📤 Shared!')">Share 🔥</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+</div>
+<script>
+const STORIES=[
+  {user:'You',emoji:'💪',mine:true},
+  {user:'iron_ali',emoji:'🦁',time:'1h',cal:1420,gradient:'linear-gradient(135deg,#e8ff00,#ff6b00)',caption:'Morning session DONE 🏋️ 1420 kcal burned!'},
+  {user:'beast_sara',emoji:'🐺',time:'2h',cal:980,gradient:'linear-gradient(135deg,#ff2d2d,#ff6b00)',caption:'Leg day 🦵 980 kcal. No stop!'},
+  {user:'gym_rat_k',emoji:'🐀',time:'3h',cal:1100,gradient:'linear-gradient(135deg,#00e676,#00bcd4)',caption:'Cardio+weights 💯 1100 kcal'},
+  {user:'flex_omar',emoji:'💎',time:'5h',cal:760,gradient:'linear-gradient(135deg,#a855f7,#6366f1)',caption:'Active rest day — 760 kcal 🏃'},
+  {user:'fitlife_n',emoji:'⚡',time:'7h',cal:1350,gradient:'linear-gradient(135deg,#e8ff00,#00e676)',caption:'Personal record 🎯 1350 kcal!'},
+];
+const POSTS=[
+  {id:1,user:'iron_ali',emoji:'🦁',cal:1420,bg:'linear-gradient(135deg,#1a1a00,#0d0d00)',pe:'🏋️',caption:'Every day is leg day 🔥',tag:'#bodybuilder #legday',likes:347,time:'1 HOUR AGO',comments:[{user:'beast_sara',emoji:'🐺',text:'BEAST mode bro 🔥',time:'30m'},{user:'gym_rat_k',emoji:'🐀',text:'How many sets??',time:'45m'}]},
+  {id:2,user:'beast_sara',emoji:'🐺',cal:980,bg:'linear-gradient(135deg,#1a0000,#0d0000)',pe:'🦵',caption:'8 weeks cut progress 😤',tag:'#cut #quads',likes:512,time:'2 HOURS AGO',comments:[{user:'iron_ali',emoji:'🦁',text:'Looking shredded!! 😤',time:'1h'}]},
+  {id:3,user:'syam._bb',emoji:'💪',cal:847,bg:'linear-gradient(135deg,#0a0a1a,#050510)',pe:'🚀',caption:'Built my own app + crushed shoulders 💪⚡',tag:'#developer #gym #burnbet',likes:891,time:'3 HOURS AGO',comments:[{user:'iron_ali',emoji:'🦁',text:'Developer + bodybuilder 🔥',time:'2h'},{user:'beast_sara',emoji:'🐺',text:'Drop the app link!! 👀',time:'2h'}]},
+  {id:4,user:'fitlife_n',emoji:'⚡',cal:1350,bg:'linear-gradient(135deg,#001a00,#000d00)',pe:'🏃',caption:'5AM club never misses 🌅 1350 kcal!',tag:'#cardio #5am #record',likes:1204,time:'5 HOURS AGO',comments:[{user:'flex_omar',emoji:'💎',text:'5AM!! Respect 🫡',time:'4h'}]},
+];
+const LIVE_CHALS=[
+  {type:'SQUAT',name:'100 Squats — Kerala vs America',a:{user:'iron_ali',emoji:'💪',loc:'🇮🇳 Kerala, India'},b:{user:'beast_mike',emoji:'🏋️',loc:'🇺🇸 New York, USA'},progA:68,progB:54,watchers:847,target:100},
+  {type:'PUSH-UP',name:'50 Push-ups Speed Battle',a:{user:'raja_lifts',emoji:'🐉',loc:'🇯🇵 Tokyo, Japan'},b:{user:'max_power',emoji:'⚡',loc:'🇩🇪 Berlin, Germany'},progA:45,progB:72,watchers:312,target:50},
+  {type:'PLANK',name:'5-Min Plank — Riyadh vs São Paulo',a:{user:'hassan_bb',emoji:'🦁',loc:'🇸🇦 Riyadh, KSA'},b:{user:'diego_fit',emoji:'🦈',loc:'🇧🇷 São Paulo, Brazil'},progA:80,progB:65,watchers:528,target:300},
+];
+const BETS=[
+  {id:1,a:{user:'iron_ali',emoji:'🦁'},b:{user:'beast_sara',emoji:'🐺'},title:'Who hits 1200 kcal first?',progA:85,progB:72,prize:'Loser buys protein 💪',live:true,watchers:34},
+  {id:2,a:{user:'syam._bb',emoji:'💪'},b:{user:'fitlife_n',emoji:'⚡'},title:'5AM cardio — 7 days',progA:60,progB:88,prize:'Loser posts cringe story 😂',live:true,watchers:67},
+  {id:3,a:{user:'gym_rat_k',emoji:'🐀'},b:{user:'flex_omar',emoji:'💎'},title:'Most steps in 24 hours',progA:45,progB:55,prize:'Winner gets shoutout 📣',live:false,watchers:18},
+];
+const LB_DATA=[
+  {user:'iron_ali',emoji:'🦁',cal:1420,streak:18,bets:12,change:'+8%'},
+  {user:'fitlife_n',emoji:'⚡',cal:1350,streak:22,bets:15,change:'+12%'},
+  {user:'beast_sara',emoji:'🐺',cal:980,streak:14,bets:9,change:'-3%'},
+  {user:'syam._bb',emoji:'💪',cal:847,streak:12,bets:8,change:'+5%',me:true},
+  {user:'gym_rat_k',emoji:'🐀',cal:820,streak:9,bets:6,change:'+2%'},
+  {user:'flex_omar',emoji:'💎',cal:760,streak:7,bets:5,change:'-1%'},
+];
+const TIPS=[
+  {icon:'🥩',color:'#ff6b00',cat:'Nutrition',title:'Protein Timing Matters',body:'Consuming 20-40g of protein within 30 minutes post-workout maximizes muscle protein synthesis. Your muscles are most receptive during this anabolic window.',tags:['#protein','#gains'],saves:'2.4K'},
+  {icon:'💧',color:'#00bcd4',cat:'Hydration',title:"Drink Before You're Thirsty",body:'By the time you feel thirsty, you are already 2% dehydrated — reducing performance by up to 20%. Aim for 35ml per kg of bodyweight daily.',tags:['#hydration'],saves:'1.8K'},
+  {icon:'😴',color:'#a855f7',cat:'Recovery',title:'Sleep is Your Free Steroid',body:'Growth hormone peaks during deep sleep. Athletes sleeping 9+ hours show 20% faster recovery and significantly more muscle gains than those sleeping under 6 hours.',tags:['#sleep','#recovery'],saves:'3.1K'},
+  {icon:'🔥',color:'#e8ff00',cat:'Fat Loss',title:'EPOC: Burn After You Stop',body:'High-intensity training creates an afterburn effect where metabolism stays elevated for up to 48 hours. HIIT burns 25-30% more calories than steady cardio.',tags:['#hiit','#fatburn'],saves:'4.2K'},
+  {icon:'🧠',color:'#00e676',cat:'Mindset',title:'Consistency Beats Intensity',body:'Showing up at 70% every day beats going 100% twice a week. The athletes who make the most progress are the most consistent ones.',tags:['#mindset'],saves:'5.7K'},
+];
+const PROFILE_POSTS=[{e:'🏋️',bg:'linear-gradient(135deg,#1a1a00,#0d0d00)'},{e:'🚀',bg:'linear-gradient(135deg,#0a0a1a,#050510)'},{e:'🔥',bg:'linear-gradient(135deg,#1a0000,#0d0000)'},{e:'💪',bg:'linear-gradient(135deg,#001a00,#000d00)'},{e:'⚡',bg:'linear-gradient(135deg,#1a1500,#0d0a00)'},{e:'🏆',bg:'linear-gradient(135deg,#1a0a0a,#0d0505)'},{e:'🦁',bg:'linear-gradient(135deg,#0a1a0a,#050d05)'},{e:'🎯',bg:'linear-gradient(135deg,#0a0a0a,#151515)'},{e:'💯',bg:'linear-gradient(135deg,#150a1a,#0a050d)'}];
+const CHATS=[
+  {f:'🇮🇳',u:'gym_rat_k',m:'GOOO!! 💪🔥 Kerala represent!'},
+  {f:'🇺🇸',u:'fitlife_n',m:'beast_mike catching up 😱'},
+  {f:'🇯🇵',u:'raja_bb',m:'This is INSANE!! 🔥🔥'},
+  {f:'🇸🇦',u:'flex_omar',m:'Who is winning?? 🙌'},
+  {f:'🇧🇷',u:'diego_fit',m:"Come on don't stop!!"},
+  {f:'🇬🇧',u:'hannah_g',m:'Watching from London 👀'},
+  {f:'🇨🇳',u:'chen_wu',m:'💪💪 incredible'},
+  {f:'🇮🇳',u:'priya_s',m:'Kerala pride!! GO GO GO 🌴'},
+  {f:'🇺🇸',u:'tom_ny',m:'USA USA USA 🦅'},
+  {f:'🇩🇪',u:'hans_k',m:'Amazing challenge both!!'},
+];
+// STATE
+let liked={},saved={},plikes={};POSTS.forEach(p=>{plikes[p.id]=p.likes;});
+let svIdx=1,svT=null;
+let aRun=false,aClock=null,chatT=null;
+let cA=0,cB=0,aTgt=50,aSec=300,audN=847,chatI=0;
+
+// NAV
+function navHTML(active){
+  const items=[
+    {id:'feed',lbl:'Feed',svg:'<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>'},
+    {id:'bet',lbl:'Bets',svg:'<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>'},
+    {id:'_post',lbl:'Post',svg:'<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',sp:true},
+    {id:'lb',lbl:'Board',svg:'<path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/>'},
+    {id:'profile',lbl:'Me',svg:'<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>'},
+  ];
+  return items.map(i=>{
+    if(i.sp) return `<div class="bni bni-post" onclick="openCompose()"><svg viewBox="0 0 24 24">${i.svg}</svg></div>`;
+    return `<div class="bni${active===i.id?' active':''}" onclick="goPage('${i.id}')"><svg viewBox="0 0 24 24">${i.svg}</svg><span>${i.lbl}</span></div>`;
+  }).join('');
+}
+function goPage(p){document.querySelectorAll('.page').forEach(e=>e.classList.remove('active'));document.getElementById('pg-'+p).classList.add('active');}
+
+// BUILD
+function buildStories(){
+  const r=document.getElementById('stories-row');r.className='stories-row';
+  r.innerHTML=STORIES.map((s,i)=>`<div class="story-item${i===0?' story-add':''}" onclick="${i===0?"toast('📸 Add story!')":'openSV('+i+')'}"><div class="story-ring${i>3?' seen':''}"><div class="story-inner">${s.emoji}</div>${i===0?'<div class="story-add-plus">+</div>':''}</div><span class="story-name">${i===0?'Your Story':s.user}</span></div>`).join('');
+}
+function buildPosts(){
+  document.getElementById('posts-wrap').innerHTML=POSTS.map(p=>`
+<div class="post" id="post-${p.id}">
+  <div class="post-header">
+    <div class="post-av" onclick="goPage('profile')">${p.emoji}</div>
+    <div class="post-meta"><div class="post-user" onclick="goPage('profile')">${p.user}</div><div class="post-sub"><span class="post-cal-badge">🔥 ${p.cal.toLocaleString()} kcal</span><span>· just now</span></div></div>
+    <div class="post-more" onclick="toast('⋯')">···</div>
+  </div>
+  <div class="post-img-area" ondblclick="doubleLike(${p.id})">
+    <div class="post-img-placeholder" style="background:${p.bg};"><span style="font-size:5rem;">${p.pe}</span>
+      <div class="post-img-overlay"><div style="display:flex;align-items:center;gap:8px;"><span class="cal-pill">🔥 ${p.cal.toLocaleString()} kcal</span><span class="cal-label">burned today</span></div></div>
+    </div>
+    <div class="dbl-heart" id="dh-${p.id}">🔥</div>
+  </div>
+  <div class="post-actions">
+    <div class="pact${liked[p.id]?' liked':''}" id="lb-${p.id}" onclick="toggleLike(${p.id})"><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg><span id="lc-${p.id}">${plikes[p.id].toLocaleString()}</span></div>
+    <div class="pact" onclick="openComments(${p.id})"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>${p.comments.length}</span></div>
+    <div class="pact pact-share" onclick="toast('📤 Shared!')"><svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></div>
+    <div class="pact pact-save${saved[p.id]?' saved':''}" id="sv-${p.id}" onclick="toggleSave(${p.id})"><svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></div>
+  </div>
+  <div class="post-likes" id="pl-${p.id}">${plikes[p.id].toLocaleString()} likes</div>
+  <div class="post-caption"><strong>${p.user}</strong> ${p.caption} <span class="tag">${p.tag}</span></div>
+  <div class="post-comments-link" onclick="openComments(${p.id})">View all ${p.comments.length} comments</div>
+  <div class="post-time">${p.time}</div>
+</div>`).join('');
+}
+function buildLiveChals(){
+  document.getElementById('live-chal-wrap').innerHTML=LIVE_CHALS.map((c,i)=>`
+<div class="live-chal-card">
+  <div class="lcc-top"><div class="lcc-live-badge"><div class="live-dot"></div>LIVE</div><div class="lcc-type">${c.type}</div><div class="lcc-title">${c.name}</div></div>
+  <div class="lcc-vs">
+    <div class="lcc-fighter"><div class="lcc-av">${c.a.emoji}</div><div><div class="lcc-uname">${c.a.user}</div><div class="lcc-loc">${c.a.loc}</div></div></div>
+    <div class="lcc-vstxt">VS</div>
+    <div class="lcc-fighter" style="flex-direction:row-reverse;"><div class="lcc-av">${c.b.emoji}</div><div style="text-align:right;"><div class="lcc-uname">${c.b.user}</div><div class="lcc-loc">${c.b.loc}</div></div></div>
+  </div>
+  <div class="lcc-bar-wrap"><div class="lcc-bar-bg"><div class="lcc-bar-fill" style="width:${c.progA}%"></div></div><div class="lcc-bar-labels"><span class="lcc-bar-a">${c.a.user}: ${c.progA}%</span><span class="lcc-bar-b">${c.b.user}: ${c.progB}%</span></div></div>
+  <div class="lcc-foot"><div class="lcc-watchers">👥 ${c.watchers.toLocaleString()} watching live</div><button class="lcc-watch-btn" onclick="openLiveChallenge(${i})">👁 Watch Live</button></div>
+</div>`).join('');
+}
+function buildBets(){
+  document.getElementById('bets-wrap').innerHTML=BETS.map(b=>`
+<div class="bet-card">
+  <div class="bet-card-top">
+    <div class="bet-vs"><div class="bet-user"><div class="bet-av nb">${b.a.emoji}</div><div class="bet-uname">${b.a.user}</div></div><div class="vs-badge">VS</div><div class="bet-user"><div class="bet-av" style="border-color:var(--orange)">${b.b.emoji}</div><div class="bet-uname">${b.b.user}</div></div></div>
+    <div class="bet-status">${b.live?'<div class="bet-status-live"><div class="live-dot"></div>LIVE</div>':'<div class="bet-status-end">ENDED</div>'}<div style="font-size:.65rem;color:var(--text3);margin-top:4px;">${b.watchers} watching</div></div>
+  </div>
+  <div class="bet-card-body">
+    <div class="bet-title">${b.title}</div>
+    <div class="bet-progress-wrap"><div class="bet-progress" style="width:${b.progA}%"></div></div>
+    <div class="bet-progress-labels"><span class="bet-progress-a">${b.a.user}: ${b.progA}%</span><span class="bet-progress-b">${b.b.user}: ${b.progB}%</span></div>
+  </div>
+  <div class="bet-card-foot"><div class="bet-prize"><span style="font-size:1rem;">🏆</span><span class="bet-prize-text">${b.prize}</span></div><button class="bet-join" onclick="toast('⚡ Joined!')">Watch</button></div>
+</div>`).join('');
+}
+function buildLB(){
+  const s=[...LB_DATA].sort((a,b)=>b.cal-a.cal);
+  const top3=[s[1],s[0],s[2]];
+  document.getElementById('podium-wrap').innerHTML=`<div class="podium">${top3.map((u,i)=>{const rank=[2,1,3][i],cls=['p2','p1','p3'][i];return`<div class="podium-item ${cls}">${rank===1?'<div class="podium-crown">👑</div>':'<div style="height:28px"></div>'}<div class="podium-av">${u.emoji}</div><div class="podium-name">${u.user}</div><div class="podium-cal">${u.cal.toLocaleString()}</div><div class="podium-base"><div class="podium-rank">#${rank}</div></div></div>`;}).join('')}</div>`;
+  document.getElementById('lb-list').innerHTML=s.slice(3).map((u,i)=>`<div class="lb-row${u.me?' me':''}"><div class="lb-rank">${i+4}</div><div class="lb-av">${u.emoji}</div><div class="lb-info"><div class="lb-name">${u.user}${u.me?'<span class="lb-you">YOU</span>':''}</div><div class="lb-detail">Streak: ${u.streak}d · Bets: ${u.bets}W</div></div><div class="lb-cal"><strong>${u.cal.toLocaleString()}</strong><span>kcal</span></div><div class="lb-change${u.change.startsWith('-')?' down':''}">${u.change}</div></div>`).join('');
+}
+function buildTips(){
+  document.getElementById('tips-wrap').innerHTML=TIPS.map(t=>`<div class="tip-card" onclick="toast('📖 ${t.title}')"><div class="tip-card-top"><div class="tip-icon" style="background:${t.color}22;border:1px solid ${t.color}44;">${t.icon}</div><div><div class="tip-category">${t.cat}</div><div class="tip-title">${t.title}</div></div></div><div class="tip-body">${t.body}</div><div class="tip-footer">${t.tags.map(x=>`<span class="tip-tag">${x}</span>`).join('')}<div class="tip-saves">🔖 ${t.saves}</div></div></div>`).join('');
+}
+function buildProfileGrid(){
+  document.getElementById('profile-grid').innerHTML=PROFILE_POSTS.map((p,i)=>`<div style="aspect-ratio:1;background:${p.bg};display:flex;align-items:center;justify-content:center;font-size:2rem;cursor:pointer;" onclick="toast('📸 Post ${i+1}')">${p.e}</div>`).join('');
+}
+
+// INTERACTIONS
+function toggleLike(id){liked[id]=!liked[id];plikes[id]+=liked[id]?1:-1;document.getElementById('lb-'+id).classList.toggle('liked',liked[id]);document.getElementById('lc-'+id).textContent=plikes[id].toLocaleString();document.getElementById('pl-'+id).textContent=plikes[id].toLocaleString()+' likes';}
+function toggleSave(id){saved[id]=!saved[id];document.getElementById('sv-'+id).classList.toggle('saved',saved[id]);toast(saved[id]?'🔖 Saved!':'Removed from saved');}
+function doubleLike(id){if(!liked[id]){liked[id]=true;plikes[id]++;document.getElementById('lb-'+id).classList.add('liked');document.getElementById('lc-'+id).textContent=plikes[id].toLocaleString();document.getElementById('pl-'+id).textContent=plikes[id].toLocaleString()+' likes';}const d=document.getElementById('dh-'+id);d.classList.remove('pop');void d.offsetWidth;d.classList.add('pop');}
+
+// COMMENTS
+function openComments(id){const p=POSTS.find(x=>x.id===id);document.getElementById('clist').innerHTML=p.comments.map(c=>`<div class="crow"><div class="cav">${c.emoji}</div><div class="cbody"><span class="cuser">${c.user}</span> <span class="ctxt">${c.text}</span><div class="cmeta"><span>${c.time}</span><span onclick="toast('❤️')" style="cursor:pointer">🤍 Like</span></div></div></div>`).join('');document.getElementById('csheet').classList.add('open');document.getElementById('csheet-overlay').classList.add('open');setTimeout(()=>document.getElementById('cinput').focus(),350);}
+function closeComments(){document.getElementById('csheet').classList.remove('open');document.getElementById('csheet-overlay').classList.remove('open');}
+function postComment(){const v=document.getElementById('cinput').value.trim();if(!v)return;const list=document.getElementById('clist');const d=document.createElement('div');d.className='crow';d.innerHTML=`<div class="cav">💪</div><div class="cbody"><span class="cuser">syam._bb</span> <span class="ctxt">${v}</span><div class="cmeta"><span>Just now</span><span>🤍 Like</span></div></div>`;list.appendChild(d);list.scrollTop=list.scrollHeight;document.getElementById('cinput').value='';toast('💬 Comment posted!');}
+
+// STORY VIEWER
+function openSV(i){svIdx=i;renderSV();document.getElementById('sv').classList.add('open');}
+function closeSV(){clearTimeout(svT);document.getElementById('sv').classList.remove('open');}
+function renderSV(){clearTimeout(svT);const s=STORIES[svIdx];if(!s||svIdx===0){closeSV();return;}document.getElementById('sv-prog').innerHTML=STORIES.slice(1).map((_,i)=>`<div class="sv-pb"><div class="sv-pf${i<svIdx-1?' done':i===svIdx-1?' live':''}"></div></div>`).join('');document.getElementById('sv-av').textContent=s.emoji;document.getElementById('sv-name').textContent=s.user;document.getElementById('sv-time').textContent=s.time||'';document.getElementById('sv-content').innerHTML=`<div class="sv-bg" style="background:${s.gradient};width:100%;height:100%;"><div class="sv-emoji">${s.emoji}</div><div class="sv-cal-display">🔥 ${s.cal.toLocaleString()} kcal</div><div class="sv-caption">${s.caption}</div></div>`;svT=setTimeout(nextSV,5000);}
+function nextSV(){if(svIdx<STORIES.length-1){svIdx++;renderSV();}else closeSV();}
+function prevSV(){if(svIdx>1){svIdx--;renderSV();}}
+
+// BET MODAL
+function openCreateBet(){document.getElementById('bet-modal').classList.add('open');}
+function closeBetModal(){document.getElementById('bet-modal').classList.remove('open');}
+function createBet(){const t=document.getElementById('bet-title').value.trim();if(!t){toast('⚠️ Add a title!');return;}closeBetModal();toast('⚡ Challenge sent! 🔥');['bet-title','bet-cal','bet-dur','bet-friend','bet-prize'].forEach(id=>{document.getElementById(id).value='';});}
+
+// COMPOSE
+function openCompose(){document.getElementById('compose').classList.add('open');}
+function closeCompose(){document.getElementById('compose').classList.remove('open');}
+function submitPost(){const c=document.getElementById('compose-caption').value.trim();const k=document.getElementById('compose-cal').value;if(!c&&!k){toast('⚠️ Add caption or calories!');return;}closeCompose();document.getElementById('compose-caption').value='';document.getElementById('compose-cal').value='';toast('🔥 Post shared!');}
+
+// MACRO CALC
+function calcMacros(){const w=parseFloat(document.getElementById('mc-weight').value),h=parseFloat(document.getElementById('mc-height').value),a=parseFloat(document.getElementById('mc-age').value),act=parseFloat(document.getElementById('mc-activity').value);if(!w||!h||!a){toast('⚠️ Fill all fields!');return;}const bmr=10*w+6.25*h-5*a+5,tdee=Math.round(bmr*act),prot=Math.round(w*2.2),carbs=Math.round((tdee*0.4)/4);document.getElementById('mc-cal').textContent=tdee;document.getElementById('mc-prot').textContent=prot+'g';document.getElementById('mc-carb').textContent=carbs+'g';document.getElementById('macro-results').style.display='grid';toast('✅ Macros calculated!');}
+function setLbTab(el){document.querySelectorAll('.lb-tab').forEach(t=>t.classList.remove('active'));el.classList.add('active');toast('📊 '+el.textContent);}
+
+// LIVE ARENA
+function openLiveChallenge(idx){
+  const c=LIVE_CHALS[idx];resetArena();
+  ['av-a','name-a','loc-a','unit-a','ap-name-a'].forEach((id,i)=>{const vals=[c.a.emoji,c.a.user,c.a.loc,c.type,c.a.user];document.getElementById(id).textContent=vals[i];});
+  ['av-b','name-b','loc-b','unit-b','ap-name-b'].forEach((id,i)=>{const vals=[c.b.emoji,c.b.user,c.b.loc,c.type,c.b.user];document.getElementById(id).textContent=vals[i];});
+  aTgt=c.target;aSec=300;audN=c.watchers;
+  cA=Math.round(c.progA*c.target/100);cB=Math.round(c.progB*c.target/100);
+  document.getElementById('timer-target').textContent=aTgt+' REPS';
+  document.getElementById('aud-num').textContent=audN.toLocaleString();
+  document.getElementById('aud-avatars').innerHTML=['😎','🔥','💪','🏋️','⚡'].map((e,i)=>`<div class="aud-av" style="margin-left:${i?-5:0}px">${e}</div>`).join('');
+  updateArena();document.getElementById('arena-overlay').classList.add('open');
+  startArena();
+}
+function startArena(){
+  aRun=true;chatI=0;document.getElementById('live-chat').innerHTML='';
+  pushChat();startClock();schedRep('a');schedRep('b');
+  let ai=setInterval(()=>{if(!aRun){clearInterval(ai);return;}audN+=Math.floor(Math.random()*4);document.getElementById('aud-num').textContent=audN.toLocaleString();},3500);
+}
+function startClock(){aClock=setInterval(()=>{if(!aRun)return;aSec--;const m=Math.floor(aSec/60).toString().padStart(2,'0'),s=(aSec%60).toString().padStart(2,'0');document.getElementById('timer-display').textContent=m+':'+s;if(aSec<=0)endArena(null);},1000);}
+function schedRep(side){if(!aRun)return;const delay=(side==='a'?2700:3100)+Math.random()*1400;setTimeout(()=>{if(!aRun)return;if(side==='a'){cA++;bumpCount('a');if(cA>=aTgt){endArena('a');return;}}else{cB++;bumpCount('b');if(cB>=aTgt){endArena('b');return;}}updateArena();schedRep(side);},delay);}
+function bumpCount(side){const el=document.getElementById('count-'+side);el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump');const se=document.getElementById('side-'+side);const pop=document.createElement('div');pop.className='rep-popup';pop.textContent='+1';pop.style.left=(25+Math.random()*50)+'%';pop.style.bottom='38%';se.appendChild(pop);setTimeout(()=>pop.remove(),900);if(Math.random()<.25)spawnFloat(side,'🔥');}
+function updateArena(){document.getElementById('count-a').textContent=cA;document.getElementById('count-b').textContent=cB;const pA=Math.min(100,Math.round(cA/aTgt*100)),pB=Math.min(100,Math.round(cB/aTgt*100));document.getElementById('bar-a').style.width=pA+'%';document.getElementById('bar-b').style.width=pB+'%';document.getElementById('ap-pct-a').textContent=pA+'%';document.getElementById('ap-pct-b').textContent=pB+'%';}
+function spawnFloat(side,emoji){const z=document.getElementById('float-'+side);const el=document.createElement('div');el.className='float-emoji';el.textContent=emoji;el.style.left=(10+Math.random()*80)+'%';z.appendChild(el);setTimeout(()=>el.remove(),2600);}
+function endArena(ws){aRun=false;clearInterval(aClock);clearTimeout(chatT);const w=ws||(cA>=cB?'a':'b');const wN=document.getElementById('name-'+w).textContent,wE=document.getElementById('av-'+w).textContent,wL=document.getElementById('loc-'+w).textContent,wR=w==='a'?cA:cB,wT=document.getElementById('timer-display').textContent;setTimeout(()=>{document.getElementById('w-av').textContent=wE;document.getElementById('w-name').textContent=wN;document.getElementById('w-loc').textContent=wL;document.getElementById('w-reps').textContent=wR;document.getElementById('w-time').textContent=wT;document.getElementById('w-aud').textContent=audN>999?(audN/1000).toFixed(1)+'K':audN;document.getElementById('arena-overlay').classList.remove('open');document.getElementById('winner-overlay').classList.add('open');launchConfetti();},600);}
+function resetArena(){aRun=false;clearInterval(aClock);clearTimeout(chatT);cA=0;cB=0;aSec=300;document.getElementById('timer-display').textContent='05:00';['count-a','count-b'].forEach(id=>{document.getElementById(id).textContent='0';});['bar-a','bar-b'].forEach(id=>{document.getElementById(id).style.width='0%';});['ap-pct-a','ap-pct-b'].forEach(id=>{document.getElementById(id).textContent='0%';});document.getElementById('live-chat').innerHTML='';}
+function closeArena(){aRun=false;clearInterval(aClock);clearTimeout(chatT);document.getElementById('arena-overlay').classList.remove('open');}
+function closeWinner(){document.getElementById('winner-overlay').classList.remove('open');}
+function pushChat(){if(!aRun)return;const chat=document.getElementById('live-chat');const m=CHATS[chatI%CHATS.length];chatI++;const div=document.createElement('div');div.className='chat-msg';div.innerHTML=`<span>${m.f}</span><span class="cm-user"> ${m.u}</span><span> ${m.m}</span>`;chat.appendChild(div);chat.scrollTop=chat.scrollHeight;while(chat.children.length>5)chat.removeChild(chat.firstChild);chatT=setTimeout(pushChat,1700+Math.random()*2000);}
+function sendReact(e){spawnFloat('a',e);spawnFloat('b',e);toast(e+' Sent!');}
+function sendCheer(){['🔥','💪','⚡','🙌','😱'].forEach((e,i)=>{setTimeout(()=>{spawnFloat('a',e);spawnFloat('b',e);},i*100);});audN+=Math.floor(Math.random()*8+3);document.getElementById('aud-num').textContent=audN.toLocaleString();const chat=document.getElementById('live-chat');const div=document.createElement('div');div.className='chat-msg';div.innerHTML=`<span>🇮🇳</span><span class="cm-user"> syam._bb</span><span> 🔥🔥 GOOO!! 💪</span>`;chat.appendChild(div);chat.scrollTop=chat.scrollHeight;toast('🔥 CHEER SENT!');}
+
+// CONFETTI
+function launchConfetti(){const ov=document.getElementById('winner-overlay');const cols=['#e8ff00','#ff6b00','#ff2d2d','#00e676','#00b4ff','#fff'];for(let i=0;i<50;i++){setTimeout(()=>{const p=document.createElement('div');p.className='confetti-piece';p.style.cssText=`left:${Math.random()*100}%;top:-10px;width:${6+Math.random()*7}px;height:${6+Math.random()*7}px;background:${cols[Math.floor(Math.random()*cols.length)]};border-radius:${Math.random()>.5?'50%':'2px'};animation-duration:${1.5+Math.random()*2}s;animation-delay:${Math.random()*.4}s;`;ov.appendChild(p);setTimeout(()=>p.remove(),3000);},i*35);}}
+
+// TOAST
+let toastT;
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.style.opacity='1';clearTimeout(toastT);toastT=setTimeout(()=>t.style.opacity='0',1800);}
+
+// CALORIE ANIMATION
+function animCal(){const el=document.getElementById('my-cal-today');let v=0;const step=()=>{v=Math.min(v+18,847);el.textContent=v;if(v<847)requestAnimationFrame(step);};requestAnimationFrame(step);}
+
+// INIT
+['feed','bet','lb','aware','profile'].forEach(p=>{const el=document.getElementById('bnav-'+p);if(el)el.innerHTML=navHTML(p);});
+buildStories();buildPosts();buildLiveChals();buildBets();buildLB();buildTips();buildProfileGrid();
+setTimeout(animCal,600);
+</script>
+</body>
+</html>
